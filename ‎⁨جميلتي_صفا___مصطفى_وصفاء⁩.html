@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>جميلتي صفا</title>
+  <style>
+    /* إعادة ضبط شاملة وتأمين المساحة الكونية دون تمرير أفقي */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #0b0d14 0%, #050508 100%);
+      color: #fff5f8;
+      font-family: 'Cairo', 'Tajawal', 'Amiri', 'Noto Kufi Arabic', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* كانفاس المشهد الكوني ثلاثي الأبعاد */
+    #cosmosCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #cosmosCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* شاشة الدخول النظيفة: تعرض زر "أحبك" باللون الأحمر المتوهج فقط */
+    #entryOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, rgba(11, 13, 20, 0.35) 0%, rgba(5, 5, 8, 0.94) 92%);
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #entryOverlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #loveEntryBtn {
+      background: transparent;
+      border: 0;
+      padding: 0.5rem 1.75rem;
+      cursor: pointer;
+      font-family: 'Amiri', 'Cairo', 'Tajawal', system-ui, Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(2.85rem, 8.5vw, 4.75rem);
+      line-height: 1.25;
+      color: #ff2442;
+      text-shadow:
+        0 0 18px rgba(255, 36, 66, 0.9),
+        0 0 44px rgba(225, 29, 72, 0.65),
+        0 0 80px rgba(190, 18, 60, 0.42);
+      transition: transform 0.22s ease, color 0.22s ease, text-shadow 0.22s ease;
+    }
+
+    #loveEntryBtn:hover {
+      transform: scale(1.06);
+      color: #ff4d6a;
+      text-shadow:
+        0 0 24px rgba(255, 77, 106, 1),
+        0 0 58px rgba(244, 63, 94, 0.82);
+    }
+
+    #loveEntryBtn:active {
+      transform: scale(0.95);
+    }
+
+    /* طبقة العنوان والإهداء وأزرار التحكم بعد انتهاء رحلة النجوم */
+    #hudLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1rem 1rem 2.75rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #hudLayer.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .hud-interactive {
+      pointer-events: auto;
+    }
+
+    .header-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.25rem;
+    }
+
+    .dedication-text {
+      margin: 0;
+      font-size: clamp(0.82rem, 2.5vw, 0.98rem);
+      font-weight: 700;
+      color: rgba(255, 196, 218, 0.92);
+    }
+
+    .main-title {
+      margin: 0;
+      font-family: 'Amiri', 'Cairo', 'Tajawal', system-ui, Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(2.1rem, 6.5vw, 3.45rem);
+      line-height: 1.25;
+      color: #fff5f8;
+      text-shadow: 0 0 22px rgba(255, 93, 143, 0.45);
+    }
+
+    .account-row {
+      margin-top: 0.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .account-handle {
+      color: #ff85a1;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /* أزرار التحكم الدائرية الهادئة */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .circle-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 133, 161, 0.35);
+      background: rgba(11, 13, 20, 0.85);
+      color: #ff85a1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .circle-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 93, 143, 0.22);
+      border-color: rgba(255, 133, 161, 0.72);
+      color: #fff5f8;
+    }
+
+    .circle-btn:active {
+      transform: scale(0.94);
+    }
+
+    .circle-btn.is-active {
+      background: rgba(255, 93, 143, 0.25);
+      border-color: rgba(255, 133, 161, 0.82);
+      color: #ffffff;
+    }
+
+    .circle-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* شريط إشعار خفيف غير مزعج */
+    #toastBanner {
+      position: fixed;
+      top: 5.9rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      z-index: 35;
+      padding: 0.32rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(11, 13, 20, 0.92);
+      border: 1px solid rgba(255, 133, 161, 0.44);
+      color: #ff85a1;
+      font-size: 0.8rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+    }
+
+    #toastBanner.is-shown {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* توقيع الحقوق الثابت */
+    #creditFooter {
+      position: fixed;
+      bottom: 0.65rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      font-size: 0.76rem;
+      color: rgba(255, 133, 161, 0.68);
+      pointer-events: none;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+  </style>
+</head>
+<body>
+  <!-- كانفاس المشهد الكوني ثلاثي الأبعاد -->
+  <canvas id="cosmosCanvas" aria-label="قلب مصطفى وصفاء والمجرة الحلزونية"></canvas>
+
+  <!-- إشعار خفيف للحالة -->
+  <div id="toastBanner" role="status" aria-live="polite"></div>
+
+  <!-- شاشة الدخول مع كلمة "أحبك" الحمراء -->
+  <section id="entryOverlay" aria-label="شاشة الدخول">
+    <button id="loveEntryBtn" type="button" aria-label="الدخول إلى عالم جميلتي صفا">أحبك</button>
+  </section>
+
+  <!-- واجهة العنوان والإهداء وأزرار التحكم -->
+  <div id="hudLayer">
+    <header class="hud-interactive header-block">
+      <p class="dedication-text">من مصطفى إلى صفاء — نبض حب يتلألأ في عمق الكون</p>
+      <h1 class="main-title">جميلتي صفا</h1>
+      <div class="account-row">
+        <span class="account-handle">@c1cdi</span>
+      </div>
+    </header>
+
+    <nav class="hud-interactive controls-bar" aria-label="أزرار التحكم بالمشهد">
+      <button
+        id="autoRotateBtn"
+        type="button"
+        class="circle-btn is-active"
+        title="تبديل الدوران التلقائي"
+        aria-label="تبديل الدوران التلقائي"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+          <polyline points="21 3 21 9 15 9" />
+        </svg>
+      </button>
+
+      <button
+        id="resetViewBtn"
+        type="button"
+        class="circle-btn"
+        title="إعادة ضبط زاوية الرؤية"
+        aria-label="إعادة ضبط زاوية الرؤية"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <polyline points="3 3 3 8 8 8" />
+        </svg>
+      </button>
+
+      <button
+        id="copyHandleBtn"
+        type="button"
+        class="circle-btn"
+        title="نسخ @c1cdi"
+        aria-label="نسخ الحساب @c1cdi"
+      >
+        <svg viewBox="0 0 24 24">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+      </button>
+    </nav>
+  </div>
+
+  <!-- توقيع الحقوق -->
+  <footer id="creditFooter">@k6w_w</footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // درجات اللون الوردي الموحدة وعبارات الحب بعدة لغات
+      const ROSE_PALETTE = ['#ff5d8f', '#ff85a1', '#f472b6'];
+      const LOVE_PHRASES = [
+        'أحبك',
+        'Love',
+        'Te amo',
+        "Je t'aime",
+        'Ti amo',
+        'Ich liebe dich',
+        '사랑해',
+        '愛してる',
+        'Seni seviyorum',
+        'حبيبي',
+        'Mon amour',
+        'Te quiero'
+      ];
+
+      const WARP_DURATION_MS = 2000;
+      const DEFAULT_DISTANCE = 680;
+      const MIN_DISTANCE = 430;
+      const MAX_DISTANCE = 1050;
+
+      // مراجع عناصر الواجهة
+      const canvas = document.getElementById('cosmosCanvas');
+      const entryOverlay = document.getElementById('entryOverlay');
+      const loveEntryBtn = document.getElementById('loveEntryBtn');
+      const hudLayer = document.getElementById('hudLayer');
+      const toastBanner = document.getElementById('toastBanner');
+      const autoRotateBtn = document.getElementById('autoRotateBtn');
+      const resetViewBtn = document.getElementById('resetViewBtn');
+      const copyHandleBtn = document.getElementById('copyHandleBtn');
+
+      let ctx = null;
+      let widthPx = 1;
+      let heightPx = 1;
+      let dpr = 1;
+
+      // حالة الرحلة والكاميرا والتفاعل
+      let sceneEntered = false;
+      let warpActive = false;
+      let warpStartMs = 0;
+
+      let autoRotateEnabled = true;
+      let yawAngle = 0;
+      let pitchAngle = 0;
+      let yawVelocity = 0;
+      let pitchVelocity = 0;
+      let cameraZ = DEFAULT_DISTANCE;
+      let targetCameraZ = DEFAULT_DISTANCE;
+
+      let isDragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      let pinchStartDist = 0;
+
+      let toastTimeout = null;
+      const spriteCache = new Map();
+
+      // إظهار إشعار قصير
+      function showToast(message) {
+        try {
+          if (!toastBanner) return;
+          toastBanner.textContent = message;
+          toastBanner.classList.add('is-shown');
+          if (toastTimeout) {
+            window.clearTimeout(toastTimeout);
+          }
+          toastTimeout = window.setTimeout(() => {
+            try {
+              toastBanner.classList.remove('is-shown');
+            } catch (_) {
+              // تجاهل الخطأ بأمان
+            }
+          }, 1800);
+        } catch (_) {
+          // تجاهل الخطأ بأمان
+        }
+      }
+
+      // نسخ @c1cdi عبر execCommand مع معالجة آمنة للأخطاء
+      function copyAccountHandle() {
+        try {
+          const textToCopy = '@c1cdi';
+          let copied = false;
+
+          const input = document.createElement('textarea');
+          input.value = textToCopy;
+          input.setAttribute('readonly', '');
+          input.style.position = 'fixed';
+          input.style.top = '-9999px';
+          input.style.left = '-9999px';
+          document.body.appendChild(input);
+          input.focus();
+          input.select();
+
+          try {
+            copied = document.execCommand('copy');
+          } catch (_) {
+            copied = false;
+          }
+
+          document.body.removeChild(input);
+          showToast(copied ? 'تم نسخ @c1cdi' : '@c1cdi');
+        } catch (_) {
+          showToast('@c1cdi');
+        }
+      }
+
+      // بدء رحلة النجوم لمدة 2000ms عند النقر على "أحبك"
+      function startStarfieldWarp() {
+        try {
+          if (warpActive || sceneEntered) return;
+          warpActive = true;
+          warpStartMs = performance.now();
+
+          if (entryOverlay) {
+            entryOverlay.classList.add('is-hidden');
+          }
+        } catch (_) {
+          warpActive = false;
+          sceneEntered = true;
+          if (entryOverlay) entryOverlay.classList.add('is-hidden');
+          if (hudLayer) hudLayer.classList.add('is-visible');
+        }
+      }
+
+      // تبديل الدوران التلقائي
+      function toggleAutoRotate() {
+        try {
+          autoRotateEnabled = !autoRotateEnabled;
+          if (autoRotateBtn) {
+            autoRotateBtn.classList.toggle('is-active', autoRotateEnabled);
+          }
+          showToast(autoRotateEnabled ? 'الدوران التلقائي مفعل' : 'تم إيقاف الدوران التلقائي');
+        } catch (_) {
+          // تجاهل الخطأ بأمان
+        }
+      }
+
+      // إعادة ضبط الكاميرا وزاوية العرض
+      function resetView() {
+        try {
+          yawAngle = 0;
+          pitchAngle = 0;
+          yawVelocity = 0;
+          pitchVelocity = 0;
+          targetCameraZ = DEFAULT_DISTANCE;
+          showToast('تمت إعادة ضبط الرؤية');
+        } catch (_) {
+          // تجاهل الخطأ بأمان
+        }
+      }
+
+      // تخزين مؤقت للنصوص الوردية وعلامة M + S المركزية
+      function getCachedTextSprite(text, color, fontSizePx, isCenterMark) {
+        try {
+          const clampedSize = Math.max(10, Math.min(48, Math.round(fontSizePx)));
+          const cacheKey = `${text}|${color}|${clampedSize}|${isCenterMark ? 1 : 0}`;
+          if (spriteCache.has(cacheKey)) {
+            return spriteCache.get(cacheKey);
+          }
+
+          if (spriteCache.size > 280) {
+            spriteCache.clear();
+          }
+
+          const offCanvas = document.createElement('canvas');
+          const padding = isCenterMark ? 24 : 14;
+          const fontSpec = isCenterMark
+            ? `700 ${clampedSize}px "Amiri", "Cairo", "Tajawal", system-ui, Georgia, serif`
+            : `700 ${clampedSize}px "Cairo", "Tajawal", "Amiri", system-ui, sans-serif`;
+
+          const measureCtx = offCanvas.getContext('2d');
+          measureCtx.font = fontSpec;
+          const textW = Math.max(16, Math.ceil(measureCtx.measureText(text).width));
+          const textH = Math.max(22, Math.ceil(clampedSize * 1.45));
+
+          offCanvas.width = textW + padding * 2;
+          offCanvas.height = textH + padding * 2;
+
+          const drawCtx = offCanvas.getContext('2d');
+          drawCtx.font = fontSpec;
+          drawCtx.textAlign = 'center';
+          drawCtx.textBaseline = 'middle';
+          drawCtx.fillStyle = color;
+          drawCtx.shadowColor = isCenterMark ? '#ff5d8f' : '#ff85a1';
+          drawCtx.shadowBlur = isCenterMark ? 14 : 6;
+          drawCtx.fillText(text, offCanvas.width * 0.5, offCanvas.height * 0.5);
+
+          const sprite = {
+            canvas: offCanvas,
+            width: offCanvas.width,
+            height: offCanvas.height
+          };
+          spriteCache.set(cacheKey, sprite);
+          return sprite;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      // إنشاء نجوم بيضاء نقية صغيرة دائرية
+      function buildCircularWhiteStars(count) {
+        const list = [];
+        try {
+          for (let i = 0; i < count; i++) {
+            list.push({
+              x: (Math.random() - 0.5) * 1650,
+              y: (Math.random() - 0.5) * 1250,
+              z: Math.random() * 1500 - 400,
+              radius: 0.85 + Math.random() * 1.35,
+              alpha: 0.42 + Math.random() * 0.58
+            });
+          }
+        } catch (_) {
+          // تجاهل الخطأ بأمان
+        }
+        return list;
+      }
+
+      // بناء القلب ثلاثي الأبعاد المنتصب والمتناظر مع تباعد فني لطيف للخارج و M + S في الوسط
+      function buildUprightHeartStructure() {
+        const nodes = [];
+        const heartCenterY = -44;
+
+        try {
+          const totalNodes = 60;
+          for (let i = 0; i < totalNodes; i++) {
+            const t = (i / totalNodes) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy =
+              13 * Math.cos(t) -
+              5 * Math.cos(2 * t) -
+              2 * Math.cos(3 * t) -
+              Math.cos(4 * t);
+
+            // إزاحة فنية لطيفة للخارج حول القلب المنتصب مع الحفاظ على التناظر
+            const ring = i % 3;
+            const radialFactor = ring === 0 ? 1.13 : ring === 1 ? 1.25 : 1.05;
+            const scatterX = Math.sin(i * 4.19 + ring) * 15;
+            const scatterY = Math.cos(i * 3.11 - ring * 1.6) * 13;
+            const scatterZ = Math.sin(i * 2.57 + ring * 0.8) * 26;
+
+            let x3d = hx * 6.6 * radialFactor + scatterX;
+            let y3d = heartCenterY - hy * 6.6 * radialFactor + scatterY;
+            const z3d = scatterZ + Math.cos(t) * 14;
+
+            // منطقة مركزية نظيفة تضمن وضوح "M + S" في الوسط دون تداخل
+            const dx = x3d;
+            const dy = y3d - heartCenterY;
+            const distFromCenter = Math.hypot(dx, dy);
+            const centerClearance = 62;
+
+            if (distFromCenter < centerClearance) {
+              const push = centerClearance - distFromCenter;
+              const nx = distFromCenter > 0.001 ? dx / distFromCenter : 1;
+              const ny = distFromCenter > 0.001 ? dy / distFromCenter : -0.35;
+              x3d += nx * push;
+              y3d += ny * push;
+            }
+
+            nodes.push({
+              x: x3d,
+              y: y3d,
+              z: z3d,
+              text: LOVE_PHRASES[i % LOVE_PHRASES.length],
+              color: ROSE_PALETTE[i % ROSE_PALETTE.length],
+              size: ring === 0 ? 11.4 : 10.4
+            });
+          }
+        } catch (_) {
+          // تجاهل الخطأ بأمان
+        }
+
+        return { nodes, centerY: heartCenterY };
+      }
+
+      // بناء أذرع المجرة الحلزونية الوردية المتزامنة
+      function buildSpiralGalaxyArms() {
+        const phrases = [];
+        const specks = [];
+        const galaxyPlaneY = 68;
+
+        try {
+          const arms = 4;
+          const phrasesPerArm = 16;
+
+          for (let arm = 0; arm < arms; arm++) {
+            const baseAngle = (arm / arms) * Math.PI * 2;
+            for (let j = 0; j < phrasesPerArm; j++) {
+              const progress = (j + 0.5) / phrasesPerArm;
+              const radius = 122 + progress * 255;
+              const angle = baseAngle + progress * Math.PI * 2.25;
+
+              phrases.push({
+                radius,
+                angle,
+                y: galaxyPlaneY + Math.sin(progress * Math.PI * 2) * 5,
+                text: LOVE_PHRASES[(arm * 3 + j) % LOVE_PHRASES.length],
+                color: ROSE_PALETTE[(arm + j) % ROSE_PALETTE.length],
+                size: 10.6 + progress * 2.4
+              });
+            }
+          }
+
+          for (let arm = 0; arm < arms; arm++) {
+            const baseAngle = (arm / arms) * Math.PI * 2;
+            for (let s = 0; s < 52; s++) {
+              const progress = s / 52;
+              const radius = 94 + progress * 278 + ((s * 17) % 19) - 9;
+              const angle = baseAngle + progress * Math.PI * 2.25 + (((s * 13) % 10) - 5) * 0.04;
+
+              specks.push({
+                radius,
+                angle,
+                y: galaxyPlaneY + (((s * 7) % 11) - 5) * 1.3,
+                r: 0.9 + (s % 3) * 0.45,
+                color: ROSE_PALETTE[s % ROSE_PALETTE.length],
+                alpha: 0.36 + (s % 4) * 0.12
+              });
+            }
+          }
+        } catch (_) {
+          // تجاهل الخطأ بأمان
+        }
+
+        return { phrases, specks, y: galaxyPlaneY };
+      }
+
+      const stars = buildCircularWhiteStars(420);
+      const heart = buildUprightHeartStructure();
+      const galaxy = buildSpiralGalaxyArms();
+
+      // ضبط أبعاد الكانفاس وتنسيق كثافة البكسل
+      function handleResize() {
+        try {
+          if (!canvas || !ctx) return;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          widthPx = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 360);
+          heightPx = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 640);
+
+          canvas.width = Math.round(widthPx * dpr);
+          canvas.height = Math.round(heightPx * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } catch (_) {
+          // تجاهل الخطأ بأمان
+        }
+      }
+
+      // إسقاط النقاط ثلاثية الأبعاد إلى إحداثيات الشاشة
+      function project3D(x, y, z, cosY, sinY, cosX, sinX, distance) {
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = y * sinX + z1 * cosX;
+
+        const fov = Math.min(widthPx, heightPx) * 0.92;
+        const denom = Math.max(140, distance + z2);
+        const scale = fov / denom;
+
+        return {
+          sx: widthPx * 0.5 + x1 * scale,
+          sy: heightPx * 0.5 + y2 * scale,
+          scale,
+          z2
+        };
+      }
+
+      // حلقة الرسم الرئيسية المحمية بالكامل
+      function renderFrame(nowMs) {
+        window.requestAnimationFrame(renderFrame);
+
+        try {
+          if (!ctx || widthPx <= 0 || heightPx <= 0) return;
+
+          // خلفية كونية داكنة (#050508 و #0b0d14)
+          const bgGradient = ctx.createRadialGradient(
+            widthPx * 0.5,
+            heightPx * 0.45,
+            16,
+            widthPx * 0.5,
+            heightPx * 0.5,
+            Math.max(widthPx, heightPx) * 0.72
+          );
+          bgGradient.addColorStop(0, '#0b0d14');
+          bgGradient.addColorStop(1, '#050508');
+          ctx.fillStyle = bgGradient;
+          ctx.fillRect(0, 0, widthPx, heightPx);
+
+          // انتقال النجوم لمدة 2000ms
+          let warpProgress = 0;
+          if (warpActive) {
+            const elapsed = Math.max(0, nowMs - warpStartMs);
+            const rawT = Math.min(1, elapsed / WARP_DURATION_MS);
+            warpProgress =
+              rawT < 0.5
+                ? 2 * rawT * rawT
+                : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+
+            if (rawT >= 1) {
+              warpActive = false;
+              sceneEntered = true;
+              if (hudLayer) {
+                hudLayer.classList.add('is-visible');
+              }
+            }
+          }
+
+          // تحديث الدوران والبعد
+          if (!isDragging) {
+            yawAngle += yawVelocity;
+            pitchAngle = Math.max(-0.75, Math.min(0.75, pitchAngle + pitchVelocity));
+            yawVelocity *= 0.92;
+            pitchVelocity *= 0.92;
+
+            if (autoRotateEnabled && sceneEntered) {
+              yawAngle += 0.004;
+            }
+          }
+
+          cameraZ += (targetCameraZ - cameraZ) * 0.1;
+
+          const cosY = Math.cos(yawAngle);
+          const sinY = Math.sin(yawAngle);
+          const cosX = Math.cos(pitchAngle);
+          const sinX = Math.sin(pitchAngle);
+
+          // رسم النجوم البيضاء الدائرية الصغيرة
+          ctx.save();
+          ctx.fillStyle = '#ffffff';
+          for (let i = 0; i < stars.length; i++) {
+            const star = stars[i];
+            if (warpActive) {
+              star.z -= 22 + warpProgress * 38;
+              if (star.z < -260) {
+                star.z += 1650;
+              }
+            }
+
+            const proj = project3D(star.x, star.y, star.z, cosY, sinY, cosX, sinX, cameraZ);
+            if (
+              proj.sx >= -16 &&
+              proj.sx <= widthPx + 16 &&
+              proj.sy >= -16 &&
+              proj.sy <= heightPx + 16
+            ) {
+              ctx.globalAlpha = star.alpha;
+              ctx.beginPath();
+              ctx.arc(proj.sx, proj.sy, Math.max(0.75, star.radius * proj.scale * 1.35), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+
+          // رسم القلب ثلاثي الأبعاد و M + S في الوسط والمجرة الحلزونية المتزامنة
+          if (sceneEntered || warpProgress > 0.65) {
+            const alphaFactor = sceneEntered ? 1 : Math.min(1, (warpProgress - 0.65) / 0.35);
+            const pulse = 1 + Math.sin(nowMs * 0.0032) * 0.022;
+            const galaxySpin = nowMs * 0.00022;
+
+            // نقاط المجرة الوردية
+            ctx.save();
+            for (let s = 0; s < galaxy.specks.length; s++) {
+              const sp = galaxy.specks[s];
+              const ang = sp.angle + galaxySpin;
+              const gx = Math.cos(ang) * sp.radius;
+              const gz = Math.sin(ang) * sp.radius;
+              const proj = project3D(gx, sp.y, gz, cosY, sinY, cosX, sinX, cameraZ);
+
+              if (
+                proj.sx >= -16 &&
+                proj.sx <= widthPx + 16 &&
+                proj.sy >= -16 &&
+                proj.sy <= heightPx + 16
+              ) {
+                ctx.globalAlpha = alphaFactor * sp.alpha;
+                ctx.fillStyle = sp.color;
+                ctx.beginPath();
+                ctx.arc(proj.sx, proj.sy, Math.max(0.8, sp.r * proj.scale), 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            ctx.restore();
+
+            const drawQueue = [];
+
+            // عبارات الحب الوردية المحيطة بالقلب المنتصب
+            for (let i = 0; i < heart.nodes.length; i++) {
+              const hn = heart.nodes[i];
+              const dy = hn.y - heart.centerY;
+              const wx = hn.x * pulse;
+              const wy = heart.centerY + dy * pulse;
+              const wz = hn.z * pulse;
+              const proj = project3D(wx, wy, wz, cosY, sinY, cosX, sinX, cameraZ);
+
+              drawQueue.push({
+                text: hn.text,
+                color: hn.color,
+                fontPx: Math.max(10, hn.size * proj.scale * 1.15),
+                sx: proj.sx,
+                sy: proj.sy,
+                z2: proj.z2,
+                isCenterMark: false
+              });
+            }
+
+            // عبارات الحب الوردية على أذرع المجرة
+            for (let j = 0; j < galaxy.phrases.length; j++) {
+              const gp = galaxy.phrases[j];
+              const ang = gp.angle + galaxySpin;
+              const gx = Math.cos(ang) * gp.radius;
+              const gz = Math.sin(ang) * gp.radius;
+              const proj = project3D(gx, gp.y, gz, cosY, sinY, cosX, sinX, cameraZ);
+
+              drawQueue.push({
+                text: gp.text,
+                color: gp.color,
+                fontPx: Math.max(10, gp.size * proj.scale * 1.12),
+                sx: proj.sx,
+                sy: proj.sy,
+                z2: proj.z2,
+                isCenterMark: false
+              });
+            }
+
+            // "M + S" في منتصف القلب تماماً
+            const mProj = project3D(-22, heart.centerY, 8, cosY, sinY, cosX, sinX, cameraZ);
+            const plusProj = project3D(0, heart.centerY, 10, cosY, sinY, cosX, sinX, cameraZ);
+            const sProj = project3D(22, heart.centerY, 8, cosY, sinY, cosX, sinX, cameraZ);
+
+            drawQueue.push({
+              text: 'M',
+              color: '#ff85a1',
+              fontPx: Math.max(18, 28 * mProj.scale * pulse),
+              sx: mProj.sx,
+              sy: mProj.sy,
+              z2: mProj.z2 + 24,
+              isCenterMark: true
+            });
+
+            drawQueue.push({
+              text: '+',
+              color: '#ff5d8f',
+              fontPx: Math.max(14, 21 * plusProj.scale * pulse),
+              sx: plusProj.sx,
+              sy: plusProj.sy,
+              z2: plusProj.z2 + 25,
+              isCenterMark: true
+            });
+
+            drawQueue.push({
+              text: 'S',
+              color: '#ff85a1',
+              fontPx: Math.max(18, 28 * sProj.scale * pulse),
+              sx: sProj.sx,
+              sy: sProj.sy,
+              z2: sProj.z2 + 24,
+              isCenterMark: true
+            });
+
+            drawQueue.sort((a, b) => b.z2 - a.z2);
+
+            ctx.save();
+            ctx.globalAlpha = alphaFactor;
+            for (let k = 0; k < drawQueue.length; k++) {
+              const item = drawQueue[k];
+              if (
+                item.sx < -95 ||
+                item.sx > widthPx + 95 ||
+                item.sy < -65 ||
+                item.sy > heightPx + 65
+              ) {
+                continue;
+              }
+              const sprite = getCachedTextSprite(
+                item.text,
+                item.color,
+                item.fontPx,
+                item.isCenterMark
+              );
+              if (sprite) {
+                ctx.drawImage(
+                  sprite.canvas,
+                  item.sx - sprite.width * 0.5,
+                  item.sy - sprite.height * 0.5,
+                  sprite.width,
+                  sprite.height
+                );
+              }
+            }
+            ctx.restore();
+          }
+        } catch (_) {
+          // حماية كاملة أثناء الإطار
+        }
+      }
+
+      // ربط أحداث التحكم واللمس والماوس والعجلة والقرص للتكبير/التصغير
+      function bindEvents() {
+        try {
+          if (loveEntryBtn) {
+            loveEntryBtn.addEventListener('click', startStarfieldWarp);
+          }
+          if (autoRotateBtn) {
+            autoRotateBtn.addEventListener('click', toggleAutoRotate);
+          }
+          if (resetViewBtn) {
+            resetViewBtn.addEventListener('click', resetView);
+          }
+          if (copyHandleBtn) {
+            copyHandleBtn.addEventListener('click', copyAccountHandle);
+          }
+
+          if (canvas) {
+            canvas.addEventListener('mousedown', (e) => {
+              try {
+                isDragging = true;
+                lastX = e.clientX;
+                lastY = e.clientY;
+                yawVelocity = 0;
+                pitchVelocity = 0;
+              } catch (_) {
+                // تجاهل الخطأ بأمان
+              }
+            });
+
+            canvas.addEventListener(
+              'touchstart',
+              (e) => {
+                try {
+                  if (!e.touches) return;
+                  if (e.touches.length === 1) {
+                    isDragging = true;
+                    pinchStartDist = 0;
+                    lastX = e.touches[0].clientX;
+                    lastY = e.touches[0].clientY;
+                    yawVelocity = 0;
+                    pitchVelocity = 0;
+                  } else if (e.touches.length >= 2) {
+                    isDragging = false;
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    pinchStartDist = Math.hypot(dx, dy);
+                  }
+                } catch (_) {
+                  // تجاهل الخطأ بأمان
+                }
+              },
+              { passive: true }
+            );
+
+            canvas.addEventListener(
+              'wheel',
+              (e) => {
+                try {
+                  if (!sceneEntered) return;
+                  e.preventDefault();
+                  targetCameraZ = Math.max(
+                    MIN_DISTANCE,
+                    Math.min(MAX_DISTANCE, targetCameraZ + e.deltaY * 0.42)
+                  );
+                } catch (_) {
+                  // تجاهل الخطأ بأمان
+                }
+              },
+              { passive: false }
+            );
+          }
+
+          window.addEventListener('mousemove', (e) => {
+            try {
+              if (!isDragging) return;
+              const dx = e.clientX - lastX;
+              const dy = e.clientY - lastY;
+              lastX = e.clientX;
+              lastY = e.clientY;
+
+              yawVelocity = dx * 0.0062;
+              pitchVelocity = dy * 0.0045;
+              yawAngle += yawVelocity;
+              pitchAngle = Math.max(-0.75, Math.min(0.75, pitchAngle + pitchVelocity));
+            } catch (_) {
+              // تجاهل الخطأ بأمان
+            }
+          });
+
+          window.addEventListener(
+            'touchmove',
+            (e) => {
+              try {
+                if (!e.touches || e.touches.length === 0) return;
+
+                if (e.touches.length >= 2 && sceneEntered) {
+                  const dx = e.touches[0].clientX - e.touches[1].clientX;
+                  const dy = e.touches[0].clientY - e.touches[1].clientY;
+                  const currentDist = Math.hypot(dx, dy);
+                  if (pinchStartDist > 0 && currentDist > 0) {
+                    const deltaDist = pinchStartDist - currentDist;
+                    targetCameraZ = Math.max(
+                      MIN_DISTANCE,
+                      Math.min(MAX_DISTANCE, targetCameraZ + deltaDist * 1.15)
+                    );
+                  }
+                  pinchStartDist = currentDist;
+                  return;
+                }
+
+                if (!isDragging) return;
+                const dx = e.touches[0].clientX - lastX;
+                const dy = e.touches[0].clientY - lastY;
+                lastX = e.touches[0].clientX;
+                lastY = e.touches[0].clientY;
+
+                yawVelocity = dx * 0.0062;
+                pitchVelocity = dy * 0.0045;
+                yawAngle += yawVelocity;
+                pitchAngle = Math.max(-0.75, Math.min(0.75, pitchAngle + pitchVelocity));
+              } catch (_) {
+                // تجاهل الخطأ بأمان
+              }
+            },
+            { passive: true }
+          );
+
+          const finishPointer = () => {
+            isDragging = false;
+            pinchStartDist = 0;
+          };
+
+          window.addEventListener('mouseup', finishPointer);
+          window.addEventListener('touchend', finishPointer);
+          window.addEventListener('resize', handleResize);
+        } catch (_) {
+          // تجاهل الخطأ بأمان
+        }
+      }
+
+      // تشغيل آمن عند تحميل الصفحة
+      try {
+        ctx = canvas ? canvas.getContext('2d') : null;
+        handleResize();
+        bindEvents();
+        window.requestAnimationFrame(renderFrame);
+      } catch (_) {
+        // ضمان استقرار التطبيق
+      }
+    })();
+  </script>
+</body>
+</html>
